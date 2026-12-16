@@ -3,7 +3,7 @@ This file is part of Extractium™
 docs/usage.md
 Author(s): Gabriel Mongefranco
 Created: 2026-09-08
-Last Modified: 2026-09-30
+Last Modified: 2026-12-15
 Summary: How to run an Extractium build from the command line: the build
 command and each of its options, what lands in the output folder, what the
 summary tells you, the record every build leaves behind, what each exit code means, how to try a small run
@@ -33,7 +33,7 @@ This page shows you how to build your compendium, the searchable collection of e
 
 You need three things:
 
-1. Extractium™ installed. The [installation guide](how-to/install.md) covers the release zip, the installer, and `pip install -e .` in a Python development environment. The first two bring their own Python; the third needs Python 3.10 or newer. It also explains the optional extras.
+1. Extractium™ installed. The [installation guide](how-to/install.md) covers the release zip, the installer, and `pip install -e .` in a Python development environment. The first two bring their own Python; the third needs Python 3.11.5 or newer. It also explains the optional extras.
 2. A settings file. The `init` command below writes one for you, and so does the first run of `extractium`. You can also copy [examples/config.example.yaml](../examples/config.example.yaml), name it `config.yaml`, and change `seed_url` to your own site.
 
 After the installer, the command is `extractium`. In a development environment it is `python -m extractium.cli`, and this page writes it that way; the two are the same program. The first build downloads the embedding model, about 130 MB, unless the install came from the Windows zip, which carries it. Later builds reuse it.

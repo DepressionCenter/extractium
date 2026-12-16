@@ -3,7 +3,7 @@ This file is part of Extractium™
 examples/mcp/local-node/README.md
 Author(s): Gabriel Mongefranco
 Created: 2026-09-11
-Last Modified: 2026-09-28
+Last Modified: 2026-12-15
 Summary: README for the local Node MCP server example: what it does, how
 to run it, the settings it reads, the one package it installs, and its
 limits.
@@ -32,7 +32,7 @@ The Model Context Protocol (MCP) is the standard that assistants use to call too
 
 ## What you need
 
-1. Node 18 or newer.
+1. Node 20.9.0 or newer.
 2. A published index address, or an index file you built yourself.
 3. An assistant that can run an MCP server over standard input and output.
 
@@ -96,7 +96,7 @@ That package brings a machine-learning runtime with it. Two of the packages unde
 ## Run the tests
 
 ```bash
-node --test examples/mcp/local-node
+node --test examples/mcp/local-node/server.test.js
 ```
 
 They run against the small compendium committed in `tests/golden/`, with a recorded query vector standing in for the model, so they need no network and no install.

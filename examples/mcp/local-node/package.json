@@ -9,12 +9,12 @@
   "exports": "./server.js",
   "bin": { "extractium-kb-mcp": "server.js" },
   "files": ["server.js"],
-  "engines": { "node": ">=18" },
+  "engines": { "node": ">=20.9.0" },
   "dependencies": {
     "@huggingface/transformers": "^4.2.0"
   },
   "overrides": {
-    "sharp": "^0.35.4",
+    "sharp": "^0.35.6",
     "adm-zip": "^0.6.1"
   },
   "scripts": {

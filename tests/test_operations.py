@@ -17,7 +17,7 @@ tests/test_operations.py
 
 Author(s): Gabriel Mongefranco.
 Created: 2026-09-08
-Last Modified: 2026-09-30
+Last Modified: 2026-12-16
 Notes: See README file for documentation and full license information.
 """
 
@@ -38,6 +38,7 @@ __copyright__ = "Copyright (C) 2026 The Regents of the University of Michigan"
 __license__ = "GPLv3 or later"
 __date__ = "2026-09-30"
 
+import json
 import os
 import pathlib
 import re
@@ -61,7 +62,10 @@ WORKFLOW_PATHS = (
 # Every runtime dependency named in pyproject.toml. A lock file missing
 # one of these would install a different set of packages than a developer
 # install does.
-RUNTIME_PACKAGES = ("requests", "beautifulsoup4", "sentence-transformers", "numpy", "markdown", "pyyaml")
+RUNTIME_PACKAGES = (
+    "certifi", "filelock", "soupsieve", "curl-cffi", "requests", "beautifulsoup4",
+    "sentence-transformers", "numpy", "markdown", "pyyaml",
+)
 
 # Publishing must go through GitHub's own Pages actions, never a
 # third-party publisher with a token.
@@ -93,6 +97,20 @@ def workflow_text(request):
 # ---------------------------------------------------------------------------
 # The lock file
 # ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("example", ["local-node", "cloudflare"])
+def test_every_mcp_dependency_copy_has_the_security_fixes(example):
+    lock = REPO_ROOT / "examples" / "mcp" / example / "package-lock.json"
+    packages = json.loads(lock.read_text(encoding="utf-8"))["packages"]
+    floors = {"semver": (7, 8, 6), "sharp": (0, 35, 5)}
+    if example == "cloudflare":
+        floors["undici"] = (8, 14, 1)
+    for path, metadata in packages.items():
+        name = path.rsplit("/", 1)[-1]
+        if name in floors:
+            version = tuple(map(int, metadata["version"].split(".")))
+            assert version >= floors[name], path
+
 
 def test_the_lock_file_pins_every_runtime_dependency(lock_text):
     pinned = {line.split("==")[0].lower() for line in lock_text.splitlines() if "==" in line}
@@ -447,7 +465,7 @@ def test_each_installer_stops_and_says_what_to_ask_for(script):
     assert "Ask IT for" in text
     assert "cannot be moved" in text                    # the machine-Python fallback is not portable
     assert "Py_GIL_DISABLED" in text                    # a standard build is preferred
-    assert "sys.version_info >= (3, 10)" in text
+    assert "sys.version_info >= (3, 11, 5)" in text
 
 
 def test_the_windows_installer_pauses_when_double_clicked_and_asks_before_removing():
@@ -707,7 +725,7 @@ def test_the_test_workflow_asks_for_read_access_only_and_no_secret(tests_workflo
 def test_the_test_workflow_covers_both_python_extremes_and_both_operating_systems(tests_workflow):
     matrix = tests_workflow["jobs"]["python"]["strategy"]["matrix"]
 
-    assert "3.10" in matrix["python"]
+    assert "3.11.5" in matrix["python"]
     assert any(os.startswith("ubuntu") for os in matrix["os"])
     assert any(os.startswith("windows") for os in matrix["os"])
 
@@ -765,7 +783,12 @@ def test_the_release_workflow_builds_with_the_installer_warms_the_cache_and_pack
     # The folder is built outside the checkout, where its name cannot
     # collide with the package folder.
     assert '--home "%PORTABLE%\\Extractium"' in runs
-    assert release_workflow["env"]["PORTABLE"].startswith("${{ runner.temp }}")
+    assert "PORTABLE" not in release_workflow.get("env", {})
+    assert "PORTABLE" not in job.get("env", {})
+    setup = r'"PORTABLE=$env:RUNNER_TEMP\portable" >> $env:GITHUB_ENV'
+    installer = next(i for i, step in enumerate(job["steps"]) if "install.bat --portable" in step.get("run", ""))
+    assert any(step.get("shell") == "pwsh" and setup in step.get("run", "")
+               for step in job["steps"][:installer])
     assert "warm_model_cache.py" in runs and "HF_HOME" in runs
     assert "pack_portable.py" in runs and "--stem" in runs
     # The runner's own token attaches the files; no third-party action

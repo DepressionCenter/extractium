@@ -2,7 +2,7 @@
 # .github/workflows/release-portable.yml
 # Author(s): Gabriel Mongefranco.
 # Created: 2026-09-30
-# Last Modified: 2026-09-30
+# Last Modified: 2026-12-16
 # Summary: Builds the portable Windows zip for a release and attaches it.
 # Runs when a release is published, or by hand with a tag. On a Windows
 # runner it runs the same installer a person runs, with --portable, so
@@ -48,10 +48,6 @@ concurrency:
 
 env:
   TAG: ${{ github.event.release.tag_name || inputs.tag }}
-  # The folder the zip is packed from, outside the checkout: on a disk
-  # that ignores case, an Extractium folder inside the checkout would be
-  # the package folder itself.
-  PORTABLE: ${{ runner.temp }}\portable
 
 jobs:
   build:
@@ -64,6 +60,13 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ env.TAG }}
+
+      # On Windows, Extractium would collide with the extractium package
+      # inside the checkout. The runner provides its temp path at runtime.
+      - name: Set the portable folder outside the checkout
+        shell: pwsh
+        run: |
+          "PORTABLE=$env:RUNNER_TEMP\portable" >> $env:GITHUB_ENV
 
       # The same installer a person runs, in portable mode, so the zip
       # holds exactly what the installer builds: uv at its pinned version

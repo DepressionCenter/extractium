@@ -14,7 +14,7 @@ tests/test_mcp_remote_servers.py
 
 Author(s): Gabriel Mongefranco.
 Created: 2026-09-12
-Last Modified: 2026-09-17
+Last Modified: 2026-12-15
 Notes: See README file for documentation and full license information.
 """
 
@@ -49,7 +49,6 @@ import urllib.parse
 import pytest
 
 from extractium.adapters.sqlite_out import SqliteAdapter
-from tests.contract_fixture import build_contract_compendium
 
 # The repository root, from which the Node suites are run.
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -77,10 +76,9 @@ export_d1 = _load_export_module()
 
 
 @pytest.fixture
-def contract_sqlite(fixtures_dir, fake_embed_chunks_core, tmp_path):
+def contract_sqlite(contract_for_export, tmp_path):
     """The contract compendium written as the SQLite output."""
-    compendium = build_contract_compendium(fixtures_dir, fake_embed_chunks_core)
-    (path,) = SqliteAdapter().write(compendium, tmp_path, {"file": "contract.sqlite"})
+    (path,) = SqliteAdapter().write(contract_for_export, tmp_path, {"file": "contract.sqlite"})
     return path
 
 
@@ -491,8 +489,10 @@ def test_a_set_argument_must_be_key_equals_value():
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node is not installed on this machine")
 @pytest.mark.parametrize("folder", ["shared", "valtown", "cloudflare"])
 def test_the_node_suite_passes(folder):
+    files = sorted((EXAMPLES_DIR / folder).glob("*.test.js"))
+    assert files, folder
     completed = subprocess.run(
-        ["node", "--test", f"examples/mcp/{folder}"],
+        ["node", "--test", *files],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,

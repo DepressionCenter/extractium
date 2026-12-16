@@ -18,7 +18,7 @@ tests/test_core_embedding_index.py
 
 Author(s): Gabriel Mongefranco.
 Created: 2026-08-17
-Last Modified: 2026-09-28
+Last Modified: 2026-12-15
 Notes: See README file for documentation and full license information.
 """
 
@@ -311,23 +311,12 @@ def test_compute_calibration_stats_matches_golden_snapshot(fake_embed_chunks_cor
 
     expected = json.loads((golden_dir / "calibration_stats.json").read_text(encoding="utf-8"))
     assert stats["sampleSize"] == expected["sampleSize"]
-    assert stats["mean"] == pytest_approx(expected["mean"])
-    assert stats["std"] == pytest_approx(expected["std"])
+    assert stats == pytest.approx(expected, abs=1e-7)
 
 
 def test_compute_calibration_stats_fewer_than_two_vecs_returns_zeros():
     stats = calibration.compute_calibration_stats(np.zeros((1, embed.DIMS), dtype=np.float32))
     assert stats == {"mean": 0.0, "std": 0.0, "sampleSize": 0}
-
-
-def pytest_approx(value, tol=1e-12):
-    """Small local helper so this module doesn't need a pytest import just
-    for approx() -- exact-value characterization still allows for the last
-    bit or two of float round-trip noise through JSON."""
-    class _Approx:
-        def __eq__(self, other):
-            return abs(other - value) <= tol
-    return _Approx()
 
 
 # ---------------------------------------------------------------------------

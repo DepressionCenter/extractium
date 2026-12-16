@@ -3,7 +3,7 @@ This file is part of Extractium™
 examples/mcp/valtown/README.md
 Author(s): Gabriel Mongefranco
 Created: 2026-09-12
-Last Modified: 2026-09-17
+Last Modified: 2026-12-15
 Summary: README for the Val Town example: what it does, the three ways
 to push it, the settings it reads, what search it runs with and without an
 embedding service, and its limits.
@@ -117,7 +117,7 @@ With one, the val runs exactly the search the [JavaScript client](../../../docs/
 ## Run the tests
 
 ```bash
-node --test examples/mcp/valtown
+node --test examples/mcp/valtown/kb.test.js
 ```
 
 They run the search in Node against the small compendium committed in `tests/golden/`, with a blob store and a fetch in memory. The staging and the push are covered by the Python suite, `tests/test_mcp_remote_servers.py`, which checks that the staged folder's imports all resolve and drives `push.py` against a fake of the API: the calls it makes, the file types it sends, and that the token reaches one header and nothing else. Neither needs a network, an install, or a Val Town account.

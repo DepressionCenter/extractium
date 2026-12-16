@@ -3,7 +3,7 @@ This file is part of Extractium™
 docs/how-to/deploy.md
 Author(s): Gabriel Mongefranco
 Created: 2026-09-12
-Last Modified: 2026-09-22
+Last Modified: 2026-12-15
 Summary: The deployment choices side by side: build on your own computer
 and publish nowhere, build on GitHub and publish to Pages, publish the
 output folder to any static host, and keep a separate data repository.
@@ -47,7 +47,7 @@ The data repository is not a fifth place to build. It is the shape the other fou
 
 Build on your own computer, or on a small server on a timer, and publish nowhere until you choose to.
 
-- What you need: Python 3.10 or newer and a clone of the repository, or the one script on its own. See [how to install](install.md). For a timer, one scheduled task; [how to run a weekly build](run-a-weekly-build.md) gives the line for cron and for the Windows Task Scheduler.
+- What you need: Python 3.11.5 or newer and a clone of the repository, or the one script on its own. See [how to install](install.md). For a timer, one scheduled task; [how to run a weekly build](run-a-weekly-build.md) gives the line for cron and for the Windows Task Scheduler.
 - What it costs: nothing. The first build downloads the embedding model, about 130 MB, and later builds reuse it. A server that is already on costs nothing more to run this once a week.
 - What it can reach: everything. A local folder, YouTube captions, a site behind bot protection, and every public source. This is the only arrangement that can read a `local` source or fetch a caption, so it is also the first step of any build that needs either.
 - What it can carry: a corpus of any size. There is no time limit, the cache is as large as the disk, and a graphics card, if the machine has one, speeds up embedding and transcription without any change to the settings.

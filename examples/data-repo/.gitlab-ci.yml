@@ -2,7 +2,7 @@
 # examples/data-repo/.gitlab-ci.yml
 # Author(s): Gabriel Mongefranco.
 # Created: 2026-09-22
-# Last Modified: 2026-09-22
+# Last Modified: 2026-12-15
 # Summary: Scheduled build for an organization's data repository on a GitLab
 # instance with its own runners, such as an institution's self-hosted
 # GitLab. Checks out Extractium at a pinned version, installs its pinned
@@ -52,7 +52,7 @@ variables:
   PIP_CACHE_DIR: $CI_PROJECT_DIR/.pip_cache
 
 # The image used when the runner runs jobs in containers. A runner that
-# runs jobs on the host itself ignores this line and needs Python 3.10 or
+# runs jobs on the host itself ignores this line and needs Python 3.11.5 or
 # newer, git, and pip installed there.
 image: python:3.12
 

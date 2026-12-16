@@ -3,7 +3,7 @@ REM This file is part of Extractium(TM)
 REM install.bat
 REM Author(s): Gabriel Mongefranco.
 REM Created: 2026-09-30
-REM Last Modified: 2026-09-30
+REM Last Modified: 2026-12-15
 REM Summary: Installs Extractium on Windows for the person running it, with
 REM no admin rights, into one folder that holds its own Python, the
 REM packages, the command, and the model cache. Beside a ready Extractium
@@ -156,6 +156,7 @@ REM ### Step 1: uv ###
 set "UV="
 set "PYTHON="
 call :get_uv
+if errorlevel 2 exit /b 1
 if errorlevel 1 goto :step_3
 
 REM ### Step 2: a Python that uv manages ###
@@ -188,7 +189,7 @@ set "TRY_MODE=standard"
 if defined PYTHON_EXE call :try_python "%PYTHON_EXE%"
 if not defined CHOSEN call :choose_python
 if not defined CHOSEN (
-    echo No Python 3.10 or newer was found on this computer.
+    echo No Python 3.11.5 or newer was found on this computer.
     call :offer_winget
     goto :step_4
 )
@@ -213,7 +214,7 @@ echo   Step 1, uv, could not be downloaded or could not start.
 echo   Step 3, a Python already on this computer, was not found or could not make an environment.
 echo Ask IT for one of these:
 echo   - permission to run programs from %LOCALAPPDATA%, which is what uv and its Python need; or
-echo   - a standard Python 3.10 or newer installed for you, from python.org or the Microsoft Store.
+echo   - a standard Python 3.11.5 or newer installed for you, from python.org or the Microsoft Store.
 echo Then run this script again.
 exit /b 1
 
@@ -336,7 +337,7 @@ if /i not "%GOT_SHA256%"=="%UV_SHA256%" (
     echo   expected %UV_SHA256%
     echo   got      %GOT_SHA256%
     rmdir /s /q "%UV_STAGING%"
-    exit /b 1
+    exit /b 2
 )
 call :unzip "%UV_STAGING%\uv.zip" "%UV_STAGING%\unpacked"
 if errorlevel 1 (
@@ -385,7 +386,7 @@ REM When the managed Python download is refused, uv makes a virtual
 REM environment on a Python already on this computer. That install
 REM cannot be moved, because the environment records where it was made.
 set "FOUND="
-for /f "delims=" %%P in ('"%UV%" python find ">=3.10" 2^>nul') do if not defined FOUND set "FOUND=%%P"
+for /f "delims=" %%P in ('"%UV%" python find ">=3.11.5" 2^>nul') do if not defined FOUND set "FOUND=%%P"
 if not defined FOUND exit /b 1
 if exist "%HOME_DIR%\venv" rmdir /s /q "%HOME_DIR%\venv"
 "%UV%" venv --python "%FOUND%" "%HOME_DIR%\venv"
@@ -396,13 +397,13 @@ exit /b 0
 :choose_python
 REM Tries the launcher's default, then each release from newest to oldest,
 REM then a python on the path, and keeps the first standard build that is
-REM 3.10 or newer. Set PYTHON_EXE to the path of one to try it first.
+REM 3.11.5 or newer. Set PYTHON_EXE to the path of one to try it first.
 set "TRY_MODE=standard"
-for %%C in ("py -3" "py -3.14" "py -3.13" "py -3.12" "py -3.11" "py -3.10" "python") do if not defined CHOSEN call :try_python %%~C
+for %%C in ("py -3" "py -3.14" "py -3.13" "py -3.12" "py -3.11" "python") do if not defined CHOSEN call :try_python %%~C
 goto :eof
 
 :try_python
-%* -c "import sys, sysconfig; sys.exit(0 if sys.version_info >= (3, 10) and not sysconfig.get_config_var('Py_GIL_DISABLED') else 1)" >nul 2>&1
+%* -c "import sys, sysconfig; sys.exit(0 if sys.version_info >= (3, 11, 5) and not sysconfig.get_config_var('Py_GIL_DISABLED') else 1)" >nul 2>&1
 if not errorlevel 1 set "CHOSEN=%*"
 goto :eof
 

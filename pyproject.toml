@@ -2,7 +2,7 @@
 # pyproject.toml
 # Author(s): Gabriel Mongefranco.
 # Created: 2026-08-17
-# Last Modified: 2026-09-28
+# Last Modified: 2026-12-15
 # Notes: See README file for documentation and full license information.
 # Summary: Build/packaging configuration for the extractium PyPI package
 # (single package; runtime deps, dev/code/youtube/pdf/keywords extras,
@@ -21,7 +21,7 @@
 # with this program. If not, see <https://www.gnu.org/licenses/>.
 
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=84.1.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -32,13 +32,12 @@ name = "extractium"
 dynamic = ["version"]
 description = "Lean knowledge-base compiler: crawls organizational sources and builds a portable, static, multi-format knowledge index (compendium) any LLM can consume."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11.5"
 license = { text = "GPL-3.0-or-later" }
 authors = [{ name = "Gabriel Mongefranco" }]
 classifiers = [
     "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
 ]
@@ -48,9 +47,12 @@ classifiers = [
 # unpinned "pip install X" at import time is a supply-chain risk for a tool
 # distributed to other organizations. See
 # tests/reference/build_kb_index_reference.py for the frozen original this
-# replaces. Every version bound below was confirmed to exist on PyPI at the
-# time this file was written (2026-08-17).
+# replaces.
 dependencies = [
+    # Keep the same security minimums for pip installs and scripted builds.
+    "certifi>=2026.10.19",
+    "filelock>=4.2.1",
+    "soupsieve>=4.0",
     "requests>=2.31.0,<3.0.0",
     # The browser-shaped TLS handshake for sites behind bot protection;
     # see docs/bot-protection-transport.md. MIT; bundles its own libcurl.
@@ -60,8 +62,7 @@ dependencies = [
     # Not capped tightly to a specific minor: pip already resolves the
     # highest numpy release compatible with BOTH this range and the
     # running interpreter (numpy publishes accurate requires-python
-    # metadata per release), so a Python 3.10 install lands on numpy 2.2.x
-    # and a newer interpreter lands on a newer numpy automatically.
+    # metadata per release).
     "numpy>=1.26.0,<3.0.0",
     "Markdown>=3.6,<4.0.0",
     # Reads config.yaml (extractium.config.load_config, via yaml.safe_load).
@@ -98,7 +99,7 @@ code = [
     "tree-sitter-batch>=0.11.1,<0.12.0",
     # Checked against the same gate on 2026-09-15: MIT, prebuilt wheels
     # for Windows, macOS, and Linux, no runtime download. The Go grammar
-    # declares Python 3.10 as its floor, which is this project's floor.
+    # declares Python 3.10 as its floor.
     "tree-sitter-go>=0.25.0,<0.26.0",
     "tree-sitter-rust>=0.24.2,<0.25.0",
 ]
@@ -117,15 +118,9 @@ youtube = ["youtube-transcript-api>=1.2.4,<2.0.0"]
 # Both confirmed to install and run on Python 3.14 on Windows on 2026-09-16.
 whisper = ["yt-dlp>=2026.1.0", "faster-whisper>=1.2.0,<2.0.0"]
 # Reading PDF files. Optional because the other document readers need
-# nothing beyond the standard library, and a build that reads no PDF
-# should not carry a parser for one. Checked against the dependency gate
-# in docs/github-repository-indexing.md on 2026-09-15: BSD-3-Clause, a
-# pure Python wheel, Python 3.9 or newer, released most weeks. Its
-# advisory history is a run of resource-exhaustion fixes on malformed
-# input, none of them code execution, which is why the reader runs in
-# a child process that is ended if it runs too long. The floor is the
-# newest release at the time of the check, past every published fix.
-pdf = ["pypdf>=6.18.1,<7.0.0"]
+# nothing beyond the standard library. The reader runs in a child
+# process with time and memory limits for malformed files.
+pdf = ["pypdf>=7.4.0,<8.0.0"]
 # Naming every section with keywords and every page with tags
 # (extractium.core.keywords). Optional so that a build which switches
 # keywords off carries no extractor; a build without it says so and

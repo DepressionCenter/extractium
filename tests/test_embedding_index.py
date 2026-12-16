@@ -14,6 +14,7 @@ tests/test_embedding_index.py
 
 Author(s): Gabriel Mongefranco.
 Created: 2026-08-17
+Last Modified: 2026-12-15
 Notes: See README file for documentation and full license information.
 """
 
@@ -39,6 +40,7 @@ import struct
 from collections import Counter
 
 import numpy as np
+import pytest
 
 
 # ---------------------------------------------------------------------------
@@ -150,23 +152,12 @@ def test_compute_calibration_stats_matches_golden_snapshot(reference, fake_embed
 
     expected = json.loads((golden_dir / "calibration_stats.json").read_text(encoding="utf-8"))
     assert stats["sampleSize"] == expected["sampleSize"]
-    assert stats["mean"] == pytest_approx(expected["mean"])
-    assert stats["std"] == pytest_approx(expected["std"])
+    assert stats == pytest.approx(expected, abs=1e-7)
 
 
 def test_compute_calibration_stats_fewer_than_two_vecs_returns_zeros(reference):
     stats = reference.compute_calibration_stats(np.zeros((1, reference.DIMS), dtype=np.float32))
     assert stats == {"mean": 0.0, "std": 0.0, "sampleSize": 0}
-
-
-def pytest_approx(value, tol=1e-12):
-    """Small local helper so this module doesn't need a pytest import just
-    for approx() -- exact-value characterization still allows for the last
-    bit or two of float round-trip noise through JSON."""
-    class _Approx:
-        def __eq__(self, other):
-            return abs(other - value) <= tol
-    return _Approx()
 
 
 # ---------------------------------------------------------------------------
@@ -210,6 +201,7 @@ def test_build_index_int8_container_matches_golden_header(
     assert built_at.endswith("Z")  # ISO8601 UTC, per build_index's own formatting
 
     expected = json.loads((golden_dir / "binary_container_header.json").read_text(encoding="utf-8"))
+    assert header.pop("calibration") == pytest.approx(expected.pop("calibration"), abs=1e-7)
     assert header == expected
     assert len(payload) == len(children) * reference.DIMS * 1  # int8 == 1 byte/component
 

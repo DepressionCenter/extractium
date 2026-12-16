@@ -17,7 +17,7 @@ extractium/install.py
 
 Author(s): Gabriel Mongefranco.
 Created: 2026-09-30
-Last Modified: 2026-09-30
+Last Modified: 2026-12-15
 Notes: See README file for documentation and full license information.
 """
 
@@ -39,6 +39,7 @@ __license__ = "GPLv3 or later"
 __date__ = "2026-09-30"
 
 import argparse
+import ntpath
 import os
 import pathlib
 import plistlib
@@ -380,21 +381,21 @@ def copy_folder(source, home):
 ### PATH ###
 
 def path_with_entry(current, entry):
-    """A PATH value with the entry added once, at the end, or unchanged when it is there."""
-    entries = [part for part in (current or "").split(os.pathsep) if part]
+    """A Windows PATH value with the entry added once, at the end, or unchanged when it is there."""
+    entries = [part for part in (current or "").split(ntpath.pathsep) if part]
     if any(_same_path(part, entry) for part in entries):
         return current
-    return os.pathsep.join(entries + [entry])
+    return ntpath.pathsep.join(entries + [entry])
 
 
 def path_without_entry(current, entry):
-    """A PATH value with every copy of the entry removed."""
-    entries = [part for part in (current or "").split(os.pathsep) if part and not _same_path(part, entry)]
-    return os.pathsep.join(entries)
+    """A Windows PATH value with every copy of the entry removed."""
+    entries = [part for part in (current or "").split(ntpath.pathsep) if part and not _same_path(part, entry)]
+    return ntpath.pathsep.join(entries)
 
 
-def _same_path(left, right):
-    return os.path.normcase(os.path.normpath(left)) == os.path.normcase(os.path.normpath(right))
+def _same_path(left, right, paths=ntpath):
+    return paths.normcase(paths.normpath(left)) == paths.normcase(paths.normpath(right))
 
 
 def read_user_path():
@@ -477,7 +478,7 @@ def write_user_bin_script(user_bin, shim):
 def on_path(folder, path_value=None):
     """Whether a folder is on PATH, as the environment has it."""
     path_value = os.environ.get("PATH", "") if path_value is None else path_value
-    return any(_same_path(part, str(folder)) for part in path_value.split(os.pathsep) if part)
+    return any(_same_path(part, folder, os.path) for part in path_value.split(os.pathsep) if part)
 
 
 ### Menu Entries ###
@@ -854,6 +855,8 @@ def main(argv=None, say=print):
     """
     args = build_parser().parse_args(argv)
     try:
+        if args.command in {"finish", "update"} and sys.version_info < (3, 11, 5):
+            raise InstallError("Extractium needs Python 3.11.5 or newer. Run the installer in a new folder.")
         if args.command == "finish":
             lines = finish(args.home, args.python, args.source, args.lock, uv=args.uv, editable=args.editable,
                            portable=args.portable, installer=args.installer, version=args.version)

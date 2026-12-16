@@ -3,7 +3,7 @@ This file is part of Extractium™
 examples/mcp/cloudflare/README.md
 Author(s): Gabriel Mongefranco
 Created: 2026-09-12
-Last Modified: 2026-09-17
+Last Modified: 2026-12-15
 Summary: README for the Cloudflare Worker example: what it does, how to
 load a build into D1 and deploy, the settings it reads, what search it
 runs with and without Workers AI, and its limits.
@@ -33,7 +33,7 @@ A Worker on the free plan has ten milliseconds of CPU per request, which is not 
 ## What you need
 
 1. A Cloudflare account. The free plan is enough.
-2. Node 22.5 or newer, which brings `npx wrangler`, Cloudflare's command-line tool. Run `npm install` in this folder once to pin it.
+2. Node 22.19.0 or newer, which brings `npx wrangler`, Cloudflare's command-line tool. Run `npm install` in this folder once to pin it.
 3. A build with a `sqlite` output. Add this to the `outputs:` list of your settings file if it is not there:
 
    ```yaml
@@ -131,10 +131,10 @@ The difference from the clients is the candidate pool. A client scores every win
 ## Run the tests
 
 ```bash
-node --test examples/mcp/cloudflare
+node --test examples/mcp/cloudflare/worker.test.js
 ```
 
-They load the golden compendium's D1 export into an in-process SQLite database that stands in for the binding, and check keyword search against the client's own scores, hybrid search against the clients' recorded ranking, and the HTTP round trip through the Worker's handler. They need Node 22.5 or newer for the built-in SQLite module, and no account. The Python suite checks the export script and runs this suite.
+They load the golden compendium's D1 export into an in-process SQLite database that stands in for the binding, and check keyword search against the client's own scores, hybrid search against the clients' recorded ranking, and the HTTP round trip through the Worker's handler. Use Node 22.19.0 or newer to run the tests and Wrangler. The tests need no account. The Python suite checks the export script and runs this suite.
 
 
 ## Conclusion

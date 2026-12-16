@@ -31,7 +31,7 @@ about one week of work. Split a task that grows past that rather than stretching
 
 ### Environment and structure
 
-- Python 3.10 or newer; the package is `extractium/` and the console script is
+- Python 3.11.5 or newer; the package is `extractium/` and the console script is
   `extractium build --config config.yaml`. Optional extras: `[dev]` for the test
   tools, `[code]` for the parsers, `[youtube]` for the caption library, `[pdf]`
   for the PDF reader, `[keywords]` for the keyword extractor.
@@ -54,11 +54,11 @@ task. `docs/session-prompt-template.md` holds the same list as a paste-in prompt
 ```bash
 pip install -e ".[dev,code,youtube,pdf,keywords]"
 python -m pytest -q
-node --test clients/js
-node --test examples/mcp/local-node
-node --test examples/mcp/shared
-node --test examples/mcp/valtown
-node --test examples/mcp/cloudflare
+node --test clients/js/extractium-client.test.js
+node --test examples/mcp/local-node/server.test.js
+node --test examples/mcp/shared/mcp-http.test.js
+node --test examples/mcp/valtown/kb.test.js
+node --test examples/mcp/cloudflare/worker.test.js
 ```
 
 The full Python suite must pass before a pull request is opened, and no test may
