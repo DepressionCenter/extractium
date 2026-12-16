@@ -3,7 +3,7 @@ This file is part of Extractium™
 docs/how-to/install.md
 Author(s): Gabriel Mongefranco
 Created: 2026-09-12
-Last Modified: 2026-09-30
+Last Modified: 2026-12-15
 Summary: How to install Extractium: the release zip for Windows, the
 installer for every system, and the developer checkout; what the
 installer does and what it asks IT for when it cannot; the folder it
@@ -76,9 +76,9 @@ The installer installs and exits. It asks no setup question and runs no build; t
 
 The installer tells three situations apart by what sits beside it. With an `Extractium` folder beside it, as in the zip, it copies that folder under your profile and downloads nothing. Inside a checkout of the repository, it installs the checkout. On its own, it looks up the newest release, downloads that release's archive, and builds the folder from scratch through four steps, each tried rather than assumed:
 
-1. It downloads uv, a small program that installs Python and packages, at the version written in the script, and checks the download against the SHA-256 written beside it. A download that does not match is refused. It then asks uv for its version, which is how it learns whether your computer lets a downloaded program run from your profile.
+1. It downloads uv, a small program that installs Python and packages, at the version written in the script, and checks the download against the SHA-256 written beside it. If the hash differs, installation stops. It then asks uv for its version, which is how it learns whether your computer lets a downloaded program run from your profile.
 2. uv downloads a standard Python 3.12 into the folder, installs every package from the lock file with every hash checked, and installs the tool without dependencies. Every uv call trusts the certificates your computer trusts, so a proxy that inspects traffic does not stop it. When the managed Python cannot be downloaded, uv looks for a suitable Python already on the computer and makes a virtual environment inside the folder on it.
-3. When uv cannot run at all, the installer looks for a standard Python 3.10 or newer already on the computer, makes a virtual environment inside the folder with it, and installs from the same lock file with pip. On Debian and Ubuntu, where Python ships without the `venv` module, it prints the `apt-get` command that adds it and asks before running it. Where no Python is found, it prints the `dnf`, `brew`, or `winget` command that would install one and asks the same way. It never runs a command with admin rights on its own.
+3. When uv cannot run at all, the installer looks for a standard Python 3.11.5 or newer already on the computer, makes a virtual environment inside the folder with it, and installs from the same lock file with pip. On Debian and Ubuntu, where Python ships without the `venv` module, it prints the `apt-get` command that adds it and asks before running it. Where no Python is found, it prints the `dnf`, `brew`, or `winget` command that would install one and asks the same way. It never runs a command with admin rights on its own.
 4. When none of that works, it stops, names the step that failed, and says what to ask IT for: permission to run programs from your profile folder, or a standard Python installed for you.
 
 An install made on a Python already on the computer, in steps 2 and 3, works the same but cannot be moved, because a virtual environment records where it was made. The installer says so, and a file named `not-portable.txt` in the folder records it.
@@ -109,6 +109,10 @@ The menu entry is named "Extractium" and opens the page. On Windows it is a Star
 
 ### Updating and removing
 
+The patched Soup Sieve library requires Python 3.11.5 or newer. The installer normally supplies Python 3.12.
+If your installation uses an older system Python, run the new installer with `--home DIR` and choose a new folder.
+For a developer checkout, create a new virtual environment with a supported Python.
+
 Run the installer copy inside the folder, or a fresh download of it, with a flag:
 
 | Command | What it does |
@@ -134,7 +138,7 @@ Use this option if you will run the tests, change the code, or write a plug-in.
    install.bat --editable         # Windows
    ```
 
-   Or make a virtual environment yourself and install with the extras you need:
+   Or use Python 3.11.5 or newer to make a virtual environment and install with the extras you need:
 
    ```
    python -m venv .venv
@@ -173,7 +177,7 @@ The lock file is generated for every platform at once, so it lists packages that
 To regenerate the file after changing a dependency, run the command recorded in its header. It needs the `uv` tool:
 
 ```bash
-uv pip compile pyproject.toml --universal --python-version 3.11 --generate-hashes --extra code --extra youtube --extra pdf --extra keywords --extra whisper -o requirements-lock.txt
+uv pip compile pyproject.toml --universal --python-version 3.11.5 --generate-hashes --extra code --extra youtube --extra pdf --extra keywords --extra whisper -o requirements-lock.txt
 ```
 
 Keep all five extras: tests check that every parser named in `pyproject.toml`, the caption library, the audio transcription packages, the PDF reader, and the keyword extractor are pinned in the lock, because the installer installs from the lock alone and a package missing from it is a package no scripted build has. Keep the license header at the top of the file when you do.
@@ -205,9 +209,9 @@ python -m pytest -q
 To check the JavaScript client and the Node search servers as well, with Node.js installed:
 
 ```
-node --test clients/js
-node --test examples/mcp/local-node
-node --test examples/mcp/shared
+node --test clients/js/extractium-client.test.js
+node --test examples/mcp/local-node/server.test.js
+node --test examples/mcp/shared/mcp-http.test.js
 ```
 
 The Val Town and Cloudflare examples each carry their own test command in their READMEs.

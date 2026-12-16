@@ -3,7 +3,7 @@ This file is part of Extractium™
 docs/bot-protection-transport.md
 Author(s): Gabriel Mongefranco
 Created: 2026-09-10
-Last Modified: 2026-09-14
+Last Modified: 2026-12-15
 Summary: Why some sites refuse the crawler with a bot-protection challenge,
 what was measured against three live sites, and how the build reads them
 without running a browser and without misidentifying the crawler.
@@ -184,7 +184,7 @@ transport: teamdynamix.umich.edu served over the plain transport
 | Property | Value |
 |---|---|
 | License | MIT, compatible with this project's GPL v3 or later |
-| Requires | Python 3.10 or newer, matching Extractium |
+| Requires | Python 3.10 or newer. Extractium requires 3.11.5 or newer. |
 | Installed size | About 1.1 MB |
 | Its own dependencies | `certifi` and `cffi`, both already present through other packages |
 | Wheels | Windows on x86-64 and ARM64; macOS on Intel and Apple silicon; Linux on x86-64, ARM64, i686, ARMv7 and RISC-V, glibc and musl alike |

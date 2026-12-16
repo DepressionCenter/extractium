@@ -15,7 +15,7 @@ tests/test_install.py
 
 Author(s): Gabriel Mongefranco.
 Created: 2026-09-30
-Last Modified: 2026-09-30
+Last Modified: 2026-12-15
 Notes: See README file for documentation and full license information.
 """
 
@@ -267,7 +267,7 @@ def test_a_ready_folder_is_copied_under_the_profile_with_nothing_downloaded(tmp_
     assert (target / "bin" / "extractium.cmd").read_bytes() == (home / "bin" / "extractium.cmd").read_bytes()
     assert (target / "cache" / "model.bin").read_bytes() == b"weights"
     assert (target / "install.bat").exists()
-    assert registry.value == f"C:\\Windows{os.pathsep}{target / 'bin'}"
+    assert registry.value == f"C:\\Windows;{target / 'bin'}"
     # The only command run is the one that writes the shortcut.
     assert len(run.commands) == 1 and run.commands[0][0] == "powershell"
     assert any("Copied" in line for line in lines) and any("Start menu" in line for line in lines)
@@ -490,6 +490,13 @@ def test_an_editable_finish_says_so(tmp_path, source):
 # Update and uninstall
 # ---------------------------------------------------------------------------
 
+def test_update_refuses_an_older_python_before_installing_packages(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "version_info", (3, 11, 4))
+    args = ["update", "--home", str(tmp_path), "--source", "s", "--lock", "l"]
+    assert install.main(args) == 1
+    assert "3.11.5" in capsys.readouterr().err
+
+
 def test_update_reinstalls_into_the_folders_own_interpreter_with_its_uv(tmp_path, source):
     home, python = make_home(tmp_path)
     (home / "uv.exe").write_bytes(b"")
@@ -508,7 +515,7 @@ def test_update_reinstalls_into_the_folders_own_interpreter_with_its_uv(tmp_path
 def test_uninstall_removes_the_path_entry_and_the_menu_entry_and_leaves_the_folder(tmp_path):
     home, python = make_home(tmp_path)
     places = places_under(tmp_path)
-    registry = FakeRegistry(f"C:\\Windows{os.pathsep}{home / 'bin'}")
+    registry = FakeRegistry(f"C:\\Windows;{home / 'bin'}")
     places["menu"].mkdir(parents=True)
     (places["menu"] / "Extractium.lnk").write_bytes(b"lnk")
 

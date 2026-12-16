@@ -10,7 +10,7 @@ tests/conftest.py
 
 Author(s): Gabriel Mongefranco.
 Created: 2026-08-17
-Last Modified: 2026-09-15
+Last Modified: 2026-12-15
 Notes: See README file for documentation and full license information.
 """
 
@@ -34,6 +34,7 @@ __date__ = "2026-09-10"
 import hashlib
 import importlib
 import pathlib
+from dataclasses import replace
 from unittest import mock
 
 import numpy as np
@@ -375,6 +376,19 @@ def isolated_core_cache(tmp_path, monkeypatch):
     monkeypatch.setattr(cache, "CACHE_ENRICHMENT_DIR", str(enrichment_dir))
     monkeypatch.setattr(cache, "CACHE_KEYWORDS_PATH", str(enrichment_dir / "keywords.json"))
     return cache_dir
+
+
+@pytest.fixture
+def contract_for_export(fixtures_dir, fake_embed_chunks_core, golden_dir):
+    """Check float32 calibration before using fixed values for byte-exact exports."""
+    from extractium.search import load_container
+    from tests.contract_fixture import CONTAINER_FILE, build_contract_compendium
+
+    compendium = build_contract_compendium(fixtures_dir, fake_embed_chunks_core)
+    expected = load_container(golden_dir / CONTAINER_FILE).calibration
+    # BLAS implementations accumulate dot products in different orders.
+    assert compendium.calibration == pytest.approx(expected, abs=1e-7)
+    return replace(compendium, calibration=expected)
 
 
 @pytest.fixture

@@ -3,7 +3,7 @@ This file is part of Extractium™
 docs/troubleshooting.md
 Author(s): Gabriel Mongefranco
 Created: 2026-09-08
-Last Modified: 2026-09-30
+Last Modified: 2026-12-15
 Summary: Failures seen while installing, building, and publishing with Extractium:
 what each looks like, what causes it, and how to fix it. Covers the
 installer, the run scripts, the crawl, the scheduled build, publishing,
@@ -68,7 +68,7 @@ On macOS and Linux, add `~/.local/bin` to your `PATH` in your shell profile, `~/
 
 **Cause.** A policy on the computer refuses to run programs from a user folder, which is where the installer puts uv and its Python. The installer then tries a Python already on the computer, and stops when there is none.
 
-**Fix.** Ask IT for one of the two things the installer names at the end: permission to run programs from your profile folder, or a standard Python 3.10 or newer installed for you. With the second, run the installer again and it uses that Python; the install then cannot be moved, which the installer says. On Windows, the release zip is the other way around this, because the zip carries everything.
+**Fix.** Ask IT for one of the two things the installer names at the end: permission to run programs from your profile folder, or a standard Python 3.11.5 or newer installed for you. With the second, run the installer again and it uses that Python; the install then cannot be moved, which the installer says. On Windows, the release zip is the other way around this, because the zip carries everything.
 
 ### The installer says the uv download `does not match the SHA-256`
 
@@ -155,7 +155,7 @@ sed -i 's/\r$//' run.sh
 **Fix.** Regenerate it, keeping the licence header at the top:
 
 ```
-uv pip compile pyproject.toml --universal --python-version 3.11 --generate-hashes -o requirements-lock.txt
+uv pip compile pyproject.toml --universal --python-version 3.11.5 --generate-hashes --extra code --extra youtube --extra pdf --extra keywords --extra whisper -o requirements-lock.txt
 ```
 
 ### The first build seems to hang
@@ -614,11 +614,11 @@ That line is not an error. It is telling you the index has that repository's doc
 
 **Fix.** Add an `Authorization: Bearer <token>` header in the client configuration, as [the how-to page](how-to/deploy-a-remote-mcp-server.md) shows, or unset the token if the endpoint is meant to be open.
 
-### `node --test examples/mcp/cloudflare` fails with `Cannot find module 'node:sqlite'`
+### `node --test examples/mcp/cloudflare/worker.test.js` fails with `Cannot find module 'node:sqlite'`
 
 **Cause.** The Cloudflare tests stand in for D1 with Node's built-in SQLite module, which arrived in Node 22.5.
 
-**Fix.** Run the tests on Node 22.5 or newer. The Worker itself does not need it; only its tests do.
+**Fix.** Use Node 22.19.0 or newer for the Cloudflare example and its development tools.
 
 
 ## A YouTube source

@@ -3,7 +3,7 @@ This file is part of Extractium™
 docs/how-to/search-a-compendium.md
 Author(s): Gabriel Mongefranco
 Created: 2026-09-08
-Last Modified: 2026-09-28
+Last Modified: 2026-12-15
 Summary: How to search a built compendium with the two client libraries:
 loading the container in Python and in JavaScript, supplying a query
 embedder, reading the results, what the search does behind the two
@@ -34,7 +34,7 @@ A build writes two index files. `compendium.json.gz` is the light one: one entry
 1. A built compendium. The [build page](../usage.md) shows how to make one.
    Pick the file that fits. Load the light file in a browser, on a phone, or anywhere memory is short: a hit names the page that answers the question, and its text is the page's description. Load the full file when you need the matching passage itself. Both are read the same way.
 2. A way to turn a question into a vector, using the same embedding model the file was built with. The file names that model in its `embedding.model` field, so you never have to guess.
-3. Python 3.10 or newer for the Python client, or Node 18 or newer, a browser, or an edge runtime for the JavaScript client.
+3. Python 3.11.5 or newer for the Python client, or Node 18 or newer, a browser, or an edge runtime for the JavaScript client.
 
 The clients do not embed the query themselves. That keeps them small and lets the same JavaScript file run in a browser with a local model, in a script with a hosted one, or on a server with none at all.
 
@@ -206,7 +206,7 @@ Run them with:
 
 ```
 python -m pytest tests/test_search.py tests/test_search_contract.py
-node --test clients/js
+node --test clients/js/extractium-client.test.js
 ```
 
 

@@ -2,7 +2,7 @@
 # .github/workflows/tests.yml
 # Author(s): Gabriel Mongefranco.
 # Created: 2026-09-12
-# Last Modified: 2026-09-15
+# Last Modified: 2026-12-15
 # Summary: Runs the Python and Node test suites on every pull request and
 # on every push to main, on the oldest and newest supported Python
 # versions and on Linux and Windows, since the code analysis and the
@@ -46,7 +46,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, windows-2025]
-        python: ["3.10", "3.13"]
+        python: ["3.11.5", "3.13"]
     steps:
       - name: Check out the repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -86,8 +86,8 @@ jobs:
 
       - name: Run the Node test suites
         run: |
-          node --test clients/js
-          node --test examples/mcp/local-node
-          node --test examples/mcp/shared
-          node --test examples/mcp/valtown
-          node --test examples/mcp/cloudflare
+          node --test clients/js/extractium-client.test.js
+          node --test examples/mcp/local-node/server.test.js
+          node --test examples/mcp/shared/mcp-http.test.js
+          node --test examples/mcp/valtown/kb.test.js
+          node --test examples/mcp/cloudflare/worker.test.js

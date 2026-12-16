@@ -11,7 +11,7 @@ tests/test_search_contract.py
 
 Author(s): Gabriel Mongefranco.
 Created: 2026-09-08
-Last Modified: 2026-09-28
+Last Modified: 2026-12-15
 Notes: See README file for documentation and full license information.
 """
 
@@ -44,7 +44,6 @@ from extractium.search import load_container, vector_candidates
 from tests.contract_fixture import (
     CONTAINER_FILE,
     QUERY_FILE,
-    build_contract_compendium,
     overlap_reranker,
     write_contract_container,
     write_contract_files,
@@ -74,11 +73,9 @@ def golden_index(golden_dir):
 # ---------------------------------------------------------------------------
 
 def test_the_committed_container_still_matches_a_fresh_build(
-    fixtures_dir, golden_dir, fake_embed_chunks_core, tmp_path
+    contract_for_export, golden_dir, tmp_path
 ):
-    compendium = build_contract_compendium(fixtures_dir, fake_embed_chunks_core)
-
-    rebuilt = write_contract_container(compendium, tmp_path)
+    rebuilt = write_contract_container(contract_for_export, tmp_path)
 
     assert rebuilt.read_bytes() == (golden_dir / CONTAINER_FILE).read_bytes()
 
@@ -222,7 +219,7 @@ def test_both_clients_rank_near_copies_of_one_page_the_same_way(tmp_path):
 
 def test_javascript_client_passes_its_own_suite_including_the_contract():
     result = subprocess.run(
-        ["node", "--test", "clients/js"],
+        ["node", "--test", "clients/js/extractium-client.test.js"],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,

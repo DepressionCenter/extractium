@@ -3,7 +3,7 @@
 # install.sh
 # Author(s): Gabriel Mongefranco.
 # Created: 2026-09-30
-# Last Modified: 2026-09-30
+# Last Modified: 2026-12-15
 # Summary: Installs Extractium on macOS and Linux for the person running
 # it, with no admin rights, into one folder that holds its own Python,
 # the packages, the command, and the model cache. Beside a ready
@@ -148,10 +148,10 @@ sha256_of() {
     fi
 }
 
-# True when a command runs a Python 3.10 or newer that is not free-threaded.
+# True when a command runs a Python 3.11.5 or newer that is not free-threaded.
 is_standard_python() {
     command -v "$1" >/dev/null 2>&1 && "$1" -c 'import sys, sysconfig
-sys.exit(0 if sys.version_info >= (3, 10) and not sysconfig.get_config_var("Py_GIL_DISABLED") else 1)' >/dev/null 2>&1
+sys.exit(0 if sys.version_info >= (3, 11, 5) and not sysconfig.get_config_var("Py_GIL_DISABLED") else 1)' >/dev/null 2>&1
 }
 
 # The interpreter inside a folder: the managed one, else the virtual environment's.
@@ -263,7 +263,7 @@ get_uv() {
         echo "  expected $expected" >&2
         echo "  got      $got" >&2
         rm -rf "$staging"
-        return 1
+        exit 1
     fi
     tar -xzf "$staging/uv.tar.gz" -C "$staging"
     local unpacked
@@ -299,7 +299,7 @@ managed_python() {
     # An environment on a machine Python records where it was made, so
     # an install made this way cannot be moved.
     local found
-    found="$("$UV" python find ">=3.10" 2>/dev/null || true)"
+    found="$("$UV" python find ">=3.11.5" 2>/dev/null || true)"
     if [ -z "$found" ]; then
         return 1
     fi
@@ -315,14 +315,14 @@ machine_python() {
     echo "Step 3: using a Python already on this computer. An install made this way cannot be moved."
     UV=""
     local chosen=""
-    for candidate in ${PYTHON_EXE:-} python3 python3.14 python3.13 python3.12 python3.11 python3.10 python; do
+    for candidate in ${PYTHON_EXE:-} python3 python3.14 python3.13 python3.12 python3.11 python; do
         if is_standard_python "$candidate"; then
             chosen="$candidate"
             break
         fi
     done
     if [ -z "$chosen" ]; then
-        echo "No Python 3.10 or newer was found on this computer."
+        echo "No Python 3.11.5 or newer was found on this computer."
         if command -v dnf >/dev/null 2>&1; then
             offer_command "Python 3" "sudo dnf install python3" || return 1
         elif command -v apt-get >/dev/null 2>&1; then
@@ -365,7 +365,7 @@ stop_and_explain() {
     echo "  Step 3, a Python already on this computer, was not found or could not make an environment." >&2
     echo "Ask IT for one of these:" >&2
     echo "  - permission to run programs from $HOME_DIR, which is what uv and its Python need; or" >&2
-    echo "  - a standard Python 3.10 or newer, with its venv module, installed for you." >&2
+    echo "  - a standard Python 3.11.5 or newer, with its venv module, installed for you." >&2
     echo "Then run this script again." >&2
     exit 1
 }

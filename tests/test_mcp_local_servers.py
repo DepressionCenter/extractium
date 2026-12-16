@@ -14,7 +14,7 @@ tests/test_mcp_local_servers.py
 
 Author(s): Gabriel Mongefranco.
 Created: 2026-09-11
-Last Modified: 2026-09-28
+Last Modified: 2026-12-15
 Notes: See README file for documentation and full license information.
 """
 
@@ -656,7 +656,7 @@ def test_the_console_command_lists_the_tool_over_a_child_process(golden_dir):
 # advisories. The overrides below are the only thing holding the tree on
 # a patched version, so a regenerated lock file that lost them would
 # reintroduce the advisories silently.
-PATCHED_VERSIONS = {"sharp": (0, 35, 4), "adm-zip": (0, 6, 1)}
+PATCHED_VERSIONS = {"sharp": (0, 35, 5), "adm-zip": (0, 6, 1)}
 
 
 def _version_tuple(text):
@@ -683,7 +683,7 @@ def test_the_lock_file_resolves_that_package_to_a_patched_version(package):
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node is not installed on this machine")
 def test_the_node_server_passes_its_own_suite_including_the_round_trip():
     result = subprocess.run(
-        ["node", "--test", "examples/mcp/local-node"],
+        ["node", "--test", "examples/mcp/local-node/server.test.js"],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,

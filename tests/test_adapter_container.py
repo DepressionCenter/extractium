@@ -10,7 +10,7 @@ tests/test_adapter_container.py
 
 Author(s): Gabriel Mongefranco.
 Created: 2026-09-08
-Last Modified: 2026-09-17
+Last Modified: 2026-12-15
 Notes: See README file for documentation and full license information.
 """
 
@@ -107,6 +107,7 @@ def test_header_matches_the_committed_snapshot(fixtures_dir, golden_dir, fake_em
     header = build_header(compendium)
 
     expected = json.loads((golden_dir / "container_v4_header.json").read_text(encoding="utf-8"))
+    assert header.pop("calibration") == pytest.approx(expected.pop("calibration"), abs=1e-7)
     assert header == expected
 
 

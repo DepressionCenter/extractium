@@ -3,7 +3,7 @@ This file is part of Extractium™
 docs/how-to/run-a-weekly-build.md
 Author(s): Gabriel Mongefranco
 Created: 2026-09-08
-Last Modified: 2026-09-30
+Last Modified: 2026-12-15
 Summary: How to keep a compendium current: the one-command build with
 run.sh or run.bat on your own computer or a server, how to put it on a
 timer there, the scheduled builds on GitHub Actions and on a GitLab
@@ -131,7 +131,7 @@ Many institutions run their own GitLab, with runners on servers they own, and le
 What to know about the file:
 
 - The runner needs to reach github.com to clone the tool. If yours cannot, mirror the Extractium™ repository on your instance and set `EXTRACTIUM_REPO` to the mirror's address.
-- A runner that runs jobs in containers uses the `image` line, a standard Python image. A runner that runs jobs on the host itself ignores it and needs Python 3.10 or newer, git, and pip installed there. A runner with a graphics card embeds faster; nothing in the file needs changing for it.
+- A runner that runs jobs in containers uses the `image` line, a standard Python image. A runner that runs jobs on the host itself ignores it and needs Python 3.11.5 or newer, git, and pip installed there. A runner with a graphics card embeds faster; nothing in the file needs changing for it.
 - The job's `timeout` is four hours. The instance may set a lower ceiling, and the lower one wins.
 - The artifact expires after three weeks, long enough that the last good build is still there when the next one fails. The newest artifact has a fixed address, for example `<project address>/-/jobs/artifacts/main/raw/dist/compendium.json.gz?job=build`, which a client can read with a sign-in or a project access token.
 - Set the variable `PUBLISH_PAGES` to `true`, in the schedule or in **Settings → CI/CD → Variables**, to publish the output folder to GitLab Pages as well. That makes it readable by anyone the instance lets read Pages, which on some instances is everyone. Ask before you turn it on.
