@@ -17,7 +17,7 @@ tests/test_operations.py
 
 Author(s): Gabriel Mongefranco.
 Created: 2026-09-08
-Last Modified: 2026-12-15
+Last Modified: 2026-12-16
 Notes: See README file for documentation and full license information.
 """
 
@@ -783,7 +783,12 @@ def test_the_release_workflow_builds_with_the_installer_warms_the_cache_and_pack
     # The folder is built outside the checkout, where its name cannot
     # collide with the package folder.
     assert '--home "%PORTABLE%\\Extractium"' in runs
-    assert release_workflow["env"]["PORTABLE"].startswith("${{ runner.temp }}")
+    assert "PORTABLE" not in release_workflow.get("env", {})
+    assert "PORTABLE" not in job.get("env", {})
+    setup = r'"PORTABLE=$env:RUNNER_TEMP\portable" >> $env:GITHUB_ENV'
+    installer = next(i for i, step in enumerate(job["steps"]) if "install.bat --portable" in step.get("run", ""))
+    assert any(step.get("shell") == "pwsh" and setup in step.get("run", "")
+               for step in job["steps"][:installer])
     assert "warm_model_cache.py" in runs and "HF_HOME" in runs
     assert "pack_portable.py" in runs and "--stem" in runs
     # The runner's own token attaches the files; no third-party action
